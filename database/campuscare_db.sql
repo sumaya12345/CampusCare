@@ -1,179 +1,371 @@
--- CampusCare database: complete structure and initial data.
+-- phpMyAdmin SQL Dump
+-- version 5.2.1
+-- https://www.phpmyadmin.net/
 --
--- For a new computer: create an empty database named campuscare_db in
--- phpMyAdmin, select it, then import this file.
--- It never drops anything. On a database that already has these tables the
--- import stops with "table already exists".
+-- Host: 127.0.0.1
+-- Generation Time: Dec 25, 2026 at 09:23 AM
+-- Server version: 10.4.32-MariaDB
+-- PHP Version: 8.0.30
+
+SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
+START TRANSACTION;
+SET time_zone = "+00:00";
+
+
+/*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;
+/*!40101 SET @OLD_CHARACTER_SET_RESULTS=@@CHARACTER_SET_RESULTS */;
+/*!40101 SET @OLD_COLLATION_CONNECTION=@@COLLATION_CONNECTION */;
+/*!40101 SET NAMES utf8mb4 */;
+
 --
--- If you have the first version (users.full_name), run
--- upgrade_from_first_version.sql instead, which keeps your records.
+-- Database: `campuscare_db`
+--
 
-SET NAMES utf8mb4;
+-- --------------------------------------------------------
 
--- Everyone who can sign in: students, admins and staff.
--- Admin and Staff accounts are never created by public registration.
-CREATE TABLE users (
-    user_id INT UNSIGNED NOT NULL AUTO_INCREMENT,
-    first_name VARCHAR(100) NOT NULL,
-    last_name VARCHAR(150) NOT NULL,
-    sex ENUM('Female', 'Male', 'Prefer not to say') NOT NULL,
-    username VARCHAR(30) NOT NULL,
-    password_hash VARCHAR(255) NOT NULL,
-    phone VARCHAR(20) DEFAULT NULL,
-    email VARCHAR(190) NOT NULL,
-    profile_picture VARCHAR(255) DEFAULT NULL,
-    user_type ENUM('student', 'admin', 'staff') NOT NULL DEFAULT 'student',
-    user_status ENUM('Active', 'Not Active') NOT NULL DEFAULT 'Active',
-    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-    PRIMARY KEY (user_id),
-    UNIQUE KEY uq_users_username (username),
-    UNIQUE KEY uq_users_email (email),
-    KEY idx_users_type_status (user_type, user_status)
+--
+-- Table structure for table `assignments`
+--
+
+CREATE TABLE `assignments` (
+  `assignment_id` int(10) UNSIGNED NOT NULL,
+  `report_id` int(10) UNSIGNED NOT NULL,
+  `staff_id` int(10) UNSIGNED NOT NULL,
+  `assigned_by` int(10) UNSIGNED DEFAULT NULL,
+  `assigned_at` timestamp NOT NULL DEFAULT current_timestamp(),
+  `is_active` tinyint(1) NOT NULL DEFAULT 1
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE categories (
-    category_id INT UNSIGNED NOT NULL AUTO_INCREMENT,
-    category_name VARCHAR(100) NOT NULL,
-    description VARCHAR(255) DEFAULT NULL,
-    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    PRIMARY KEY (category_id),
-    UNIQUE KEY category_name (category_name)
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `categories`
+--
+
+CREATE TABLE `categories` (
+  `category_id` int(10) UNSIGNED NOT NULL,
+  `category_name` varchar(100) NOT NULL,
+  `description` varchar(255) DEFAULT NULL,
+  `created_at` timestamp NOT NULL DEFAULT current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- A problem reported by a student. A student or category with reports
--- cannot be deleted.
-CREATE TABLE reports (
-    report_id INT UNSIGNED NOT NULL AUTO_INCREMENT,
-    student_id INT UNSIGNED NOT NULL,
-    category_id INT UNSIGNED NOT NULL,
-    title VARCHAR(200) NOT NULL,
-    description TEXT NOT NULL,
-    location VARCHAR(200) NOT NULL,
-    image_path VARCHAR(255) DEFAULT NULL,
-    status ENUM('Pending', 'In Progress', 'Resolved', 'Rejected') NOT NULL DEFAULT 'Pending',
-    reviewed_by INT UNSIGNED DEFAULT NULL,
-    rejection_reason TEXT DEFAULT NULL,
-    reviewed_at DATETIME DEFAULT NULL,
-    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-    PRIMARY KEY (report_id),
-    KEY idx_reports_student (student_id),
-    KEY idx_reports_category (category_id),
-    KEY idx_reports_status (status),
-    KEY idx_reports_created (created_at),
-    KEY fk_reports_reviewer (reviewed_by),
-    CONSTRAINT fk_reports_category FOREIGN KEY (category_id)
-        REFERENCES categories (category_id) ON UPDATE CASCADE,
-    CONSTRAINT fk_reports_reviewer FOREIGN KEY (reviewed_by)
-        REFERENCES users (user_id) ON DELETE SET NULL ON UPDATE CASCADE,
-    CONSTRAINT fk_reports_student FOREIGN KEY (student_id)
-        REFERENCES users (user_id) ON UPDATE CASCADE
+--
+-- Dumping data for table `categories`
+--
+
+INSERT INTO `categories` (`category_id`, `category_name`, `description`, `created_at`) VALUES
+(1, 'Wi-Fi / Internet', 'Campus internet or Wi-Fi connection problems', '2026-12-24 08:12:58'),
+(2, 'Classroom Equipment', 'Broken desks, chairs, projectors or other classroom equipment', '2026-12-24 08:12:58'),
+(3, 'Electricity', 'Power outages or electrical problems', '2026-12-24 08:12:58'),
+(4, 'Cleanliness', 'Cleaning, waste or hygiene problems', '2026-12-24 08:12:58'),
+(5, 'Water Supply', 'Water availability or plumbing problems', '2026-12-24 08:12:58'),
+(6, 'Other', 'Any other university-related problem', '2026-12-24 08:12:58');
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `notifications`
+--
+
+CREATE TABLE `notifications` (
+  `notification_id` int(10) UNSIGNED NOT NULL,
+  `user_id` int(10) UNSIGNED NOT NULL,
+  `message` varchar(500) NOT NULL,
+  `is_read` tinyint(1) NOT NULL DEFAULT 0,
+  `created_at` timestamp NOT NULL DEFAULT current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- Which staff member handles a report.
-CREATE TABLE assignments (
-    assignment_id INT UNSIGNED NOT NULL AUTO_INCREMENT,
-    report_id INT UNSIGNED NOT NULL,
-    staff_id INT UNSIGNED NOT NULL,
-    assigned_by INT UNSIGNED DEFAULT NULL,
-    assigned_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    is_active TINYINT(1) NOT NULL DEFAULT 1,
-    PRIMARY KEY (assignment_id),
-    KEY idx_assignments_staff (staff_id),
-    KEY idx_assignments_report (report_id),
-    KEY idx_assignments_active (is_active),
-    KEY fk_assignments_admin (assigned_by),
-    CONSTRAINT fk_assignments_admin FOREIGN KEY (assigned_by)
-        REFERENCES users (user_id) ON DELETE SET NULL ON UPDATE CASCADE,
-    CONSTRAINT fk_assignments_report FOREIGN KEY (report_id)
-        REFERENCES reports (report_id) ON DELETE CASCADE ON UPDATE CASCADE,
-    CONSTRAINT fk_assignments_staff FOREIGN KEY (staff_id)
-        REFERENCES users (user_id) ON UPDATE CASCADE
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `remember_tokens`
+--
+
+CREATE TABLE `remember_tokens` (
+  `token_id` int(10) UNSIGNED NOT NULL,
+  `user_id` int(10) UNSIGNED NOT NULL,
+  `selector` char(24) NOT NULL,
+  `validator_hash` char(64) NOT NULL,
+  `expires_at` datetime NOT NULL,
+  `last_used_at` datetime DEFAULT NULL,
+  `created_at` timestamp NOT NULL DEFAULT current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- History of a report: status changes and comments.
-CREATE TABLE updates (
-    update_id INT UNSIGNED NOT NULL AUTO_INCREMENT,
-    report_id INT UNSIGNED NOT NULL,
-    user_id INT UNSIGNED NOT NULL,
-    old_status ENUM('Pending', 'In Progress', 'Resolved', 'Rejected') DEFAULT NULL,
-    new_status ENUM('Pending', 'In Progress', 'Resolved', 'Rejected') DEFAULT NULL,
-    comment TEXT DEFAULT NULL,
-    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    PRIMARY KEY (update_id),
-    KEY idx_updates_report (report_id),
-    KEY idx_updates_user (user_id),
-    CONSTRAINT fk_updates_report FOREIGN KEY (report_id)
-        REFERENCES reports (report_id) ON DELETE CASCADE ON UPDATE CASCADE,
-    CONSTRAINT fk_updates_user FOREIGN KEY (user_id)
-        REFERENCES users (user_id) ON UPDATE CASCADE
+--
+-- Dumping data for table `remember_tokens`
+--
+
+INSERT INTO `remember_tokens` (`token_id`, `user_id`, `selector`, `validator_hash`, `expires_at`, `last_used_at`, `created_at`) VALUES
+(2, 7, '96208e2701d46ca3efe0c8c1', '2923c7486627da2f2ab59eb7eb5504fab52426ffdc9967e7e4b2fdab7a2ef427', '2027-01-24 08:56:32', NULL, '2026-12-25 05:56:32');
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `reports`
+--
+
+CREATE TABLE `reports` (
+  `report_id` int(10) UNSIGNED NOT NULL,
+  `student_id` int(10) UNSIGNED NOT NULL,
+  `category_id` int(10) UNSIGNED NOT NULL,
+  `title` varchar(200) NOT NULL,
+  `description` text NOT NULL,
+  `location` varchar(200) NOT NULL,
+  `image_path` varchar(255) DEFAULT NULL,
+  `status` enum('Pending','In Progress','Resolved','Rejected') NOT NULL DEFAULT 'Pending',
+  `reviewed_by` int(10) UNSIGNED DEFAULT NULL,
+  `rejection_reason` text DEFAULT NULL,
+  `reviewed_at` datetime DEFAULT NULL,
+  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
+  `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE notifications (
-    notification_id INT UNSIGNED NOT NULL AUTO_INCREMENT,
-    user_id INT UNSIGNED NOT NULL,
-    message VARCHAR(500) NOT NULL,
-    is_read TINYINT(1) NOT NULL DEFAULT 0,
-    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    PRIMARY KEY (notification_id),
-    KEY idx_notifications_user_read (user_id, is_read),
-    KEY idx_notifications_created (created_at),
-    CONSTRAINT fk_notifications_user FOREIGN KEY (user_id)
-        REFERENCES users (user_id) ON DELETE CASCADE ON UPDATE CASCADE
+--
+-- Dumping data for table `reports`
+--
+
+INSERT INTO `reports` (`report_id`, `student_id`, `category_id`, `title`, `description`, `location`, `image_path`, `status`, `reviewed_by`, `rejection_reason`, `reviewed_at`, `created_at`, `updated_at`) VALUES
+(2, 7, 1, 'network problem', 'waxa iga cusladay qadkii xuma ee qadkan naga hagaajiya', 'C2 hall10', NULL, 'Pending', NULL, NULL, NULL, '2026-12-25 05:57:34', '2026-12-25 05:57:34');
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `site_contents`
+--
+
+CREATE TABLE `site_contents` (
+  `content_id` int(10) UNSIGNED NOT NULL,
+  `section_key` varchar(50) NOT NULL,
+  `title` varchar(150) NOT NULL,
+  `body` text NOT NULL,
+  `sort_order` smallint(5) UNSIGNED NOT NULL DEFAULT 0,
+  `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- "Remember me" logins. Only a hash of the secret part is stored.
-CREATE TABLE remember_tokens (
-    token_id INT UNSIGNED NOT NULL AUTO_INCREMENT,
-    user_id INT UNSIGNED NOT NULL,
-    selector CHAR(24) NOT NULL,
-    validator_hash CHAR(64) NOT NULL,
-    expires_at DATETIME NOT NULL,
-    last_used_at DATETIME DEFAULT NULL,
-    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    PRIMARY KEY (token_id),
-    UNIQUE KEY uq_remember_tokens_selector (selector),
-    KEY idx_remember_tokens_user (user_id),
-    KEY idx_remember_tokens_expires (expires_at),
-    CONSTRAINT fk_remember_tokens_user FOREIGN KEY (user_id)
-        REFERENCES users (user_id) ON DELETE CASCADE ON UPDATE CASCADE
+--
+-- Dumping data for table `site_contents`
+--
+
+INSERT INTO `site_contents` (`content_id`, `section_key`, `title`, `body`, `sort_order`, `updated_at`) VALUES
+(1, 'hero', 'Your Campus. Your Voice. Better Solutions.', 'Report campus problems, track their progress, and help make Jamhuriya University a better place for everyone.', 1, '2026-12-25 05:24:47'),
+(2, 'step_1', 'Report an Issue', 'Tell us what needs attention on campus. Add a photo and location to help us understand the problem.', 2, '2026-12-25 05:24:47'),
+(3, 'step_2', 'Track Progress', 'Follow your report from submission to resolution and stay informed as its status changes.', 3, '2026-12-25 05:24:47'),
+(4, 'step_3', 'Get It Resolved', 'The right campus team handles the issue and lets you know when it has been resolved.', 4, '2026-12-25 05:24:47'),
+(5, 'about', 'About JustCampusCare', 'JustCampusCare is the University Problem Reporting & Management System for Jamhuriya University of Science and Technology. It gives students a direct way to report campus issues and helps university teams respond and keep students informed.', 5, '2026-12-25 05:24:47');
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `updates`
+--
+
+CREATE TABLE `updates` (
+  `update_id` int(10) UNSIGNED NOT NULL,
+  `report_id` int(10) UNSIGNED NOT NULL,
+  `user_id` int(10) UNSIGNED NOT NULL,
+  `old_status` enum('Pending','In Progress','Resolved','Rejected') DEFAULT NULL,
+  `new_status` enum('Pending','In Progress','Resolved','Rejected') DEFAULT NULL,
+  `comment` text DEFAULT NULL,
+  `created_at` timestamp NOT NULL DEFAULT current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- Text of the public home page.
-CREATE TABLE site_contents (
-    content_id INT UNSIGNED NOT NULL AUTO_INCREMENT,
-    section_key VARCHAR(50) NOT NULL,
-    title VARCHAR(150) NOT NULL,
-    body TEXT NOT NULL,
-    sort_order SMALLINT UNSIGNED NOT NULL DEFAULT 0,
-    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-    PRIMARY KEY (content_id),
-    UNIQUE KEY uq_site_contents_section (section_key)
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `users`
+--
+
+CREATE TABLE `users` (
+  `user_id` int(10) UNSIGNED NOT NULL,
+  `first_name` varchar(100) NOT NULL,
+  `last_name` varchar(150) NOT NULL,
+  `sex` enum('Female','Male','Prefer not to say') NOT NULL,
+  `username` varchar(30) NOT NULL,
+  `password_hash` varchar(255) NOT NULL,
+  `phone` varchar(20) DEFAULT NULL,
+  `email` varchar(190) NOT NULL,
+  `profile_picture` varchar(255) DEFAULT NULL,
+  `user_type` enum('student','admin','staff') NOT NULL DEFAULT 'student',
+  `user_status` enum('Active','Not Active') NOT NULL DEFAULT 'Active',
+  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
+  `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- ---------------------------------------------------------------
--- Initial data
--- ---------------------------------------------------------------
+--
+-- Dumping data for table `users`
+--
 
-INSERT INTO categories (category_id, category_name, description) VALUES
-    (1, 'Wi-Fi / Internet', 'Campus internet or Wi-Fi connection problems'),
-    (2, 'Classroom Equipment', 'Broken desks, chairs, projectors or other classroom equipment'),
-    (3, 'Electricity', 'Power outages or electrical problems'),
-    (4, 'Cleanliness', 'Cleaning, waste or hygiene problems'),
-    (5, 'Water Supply', 'Water availability or plumbing problems'),
-    (6, 'Other', 'Any other university-related problem');
+INSERT INTO `users` (`user_id`, `first_name`, `last_name`, `sex`, `username`, `password_hash`, `phone`, `email`, `profile_picture`, `user_type`, `user_status`, `created_at`, `updated_at`) VALUES
+(1, 'Demo', 'Student', 'Prefer not to say', 'student', '$2y$10$mGmVY0WXMqxIHDobG0RuWetQf1UkqyyBg6mGmPq8AD4roeF2nQ2PS', NULL, 'student@campuscare.test', NULL, 'student', 'Active', '2026-12-25 04:47:11', '2026-12-25 04:47:11'),
+(2, 'Demo', 'Admin', 'Prefer not to say', 'admin', '$2y$10$Tuc.emJoldriNJ/h4YhgGOUbt0qRFhHXW//ECeBBdg0cYpXaHGwLy', NULL, 'admin@campuscare.test', NULL, 'admin', 'Active', '2026-12-25 04:47:11', '2026-12-25 04:47:11'),
+(3, 'Demo', 'Staff', 'Prefer not to say', 'staff', '$2y$10$wZk95czAjEmhbe1RiDWdBeMoKt.pnhJ7yXsYWKtRR5VsHzVrX/xFe', NULL, 'staff@campuscare.test', NULL, 'staff', 'Active', '2026-12-25 04:47:11', '2026-12-25 04:47:11'),
+(7, 'Sumaya Abdirizak', 'Ali', 'Female', 'susuabdi', '$2y$10$wx40imIyrUrPXfDRWWsC3.kJJuDuwF5.nTf.HZBJ.Ca0pHqYGftDe', '+252 61 2345678', 'susu@gmail.com', 'uploads/profiles/9fb26aa28595a0abbee7e27154ebf244.jpg', 'student', 'Active', '2026-12-25 05:56:13', '2026-12-25 05:56:13');
 
-INSERT INTO site_contents (section_key, title, body, sort_order) VALUES
-    ('hero', 'Your Campus. Your Voice. Better Solutions.', 'Report campus problems, track their progress, and help make Jamhuriya University a better place for everyone.', 1),
-    ('step_1', 'Report an Issue', 'Tell us what needs attention on campus. Add a photo and location to help us understand the problem.', 2),
-    ('step_2', 'Track Progress', 'Follow your report from submission to resolution and stay informed as its status changes.', 3),
-    ('step_3', 'Get It Resolved', 'The right campus team handles the issue and lets you know when it has been resolved.', 4),
-    ('about', 'About JustCampusCare', 'JustCampusCare is the University Problem Reporting & Management System for Jamhuriya University of Science and Technology. It gives students a direct way to report campus issues and helps university teams respond and keep students informed.', 5);
+--
+-- Indexes for dumped tables
+--
 
--- Demo accounts. Their passwords are in README.md, so delete them before
--- putting the project online.
-INSERT INTO users (user_id, first_name, last_name, sex, username, password_hash, email, user_type) VALUES
-    (1, 'Demo', 'Student', 'Prefer not to say', 'student', '$2y$10$mGmVY0WXMqxIHDobG0RuWetQf1UkqyyBg6mGmPq8AD4roeF2nQ2PS', 'student@campuscare.test', 'student'),
-    (2, 'Demo', 'Admin', 'Prefer not to say', 'admin', '$2y$10$Tuc.emJoldriNJ/h4YhgGOUbt0qRFhHXW//ECeBBdg0cYpXaHGwLy', 'admin@campuscare.test', 'admin'),
-    (3, 'Demo', 'Staff', 'Prefer not to say', 'staff', '$2y$10$wZk95czAjEmhbe1RiDWdBeMoKt.pnhJ7yXsYWKtRR5VsHzVrX/xFe', 'staff@campuscare.test', 'staff');
+--
+-- Indexes for table `assignments`
+--
+ALTER TABLE `assignments`
+  ADD PRIMARY KEY (`assignment_id`),
+  ADD KEY `idx_assignments_staff` (`staff_id`),
+  ADD KEY `idx_assignments_report` (`report_id`),
+  ADD KEY `idx_assignments_active` (`is_active`),
+  ADD KEY `fk_assignments_admin` (`assigned_by`);
+
+--
+-- Indexes for table `categories`
+--
+ALTER TABLE `categories`
+  ADD PRIMARY KEY (`category_id`),
+  ADD UNIQUE KEY `category_name` (`category_name`);
+
+--
+-- Indexes for table `notifications`
+--
+ALTER TABLE `notifications`
+  ADD PRIMARY KEY (`notification_id`),
+  ADD KEY `idx_notifications_user_read` (`user_id`,`is_read`),
+  ADD KEY `idx_notifications_created` (`created_at`);
+
+--
+-- Indexes for table `remember_tokens`
+--
+ALTER TABLE `remember_tokens`
+  ADD PRIMARY KEY (`token_id`),
+  ADD UNIQUE KEY `uq_remember_tokens_selector` (`selector`),
+  ADD KEY `idx_remember_tokens_user` (`user_id`),
+  ADD KEY `idx_remember_tokens_expires` (`expires_at`);
+
+--
+-- Indexes for table `reports`
+--
+ALTER TABLE `reports`
+  ADD PRIMARY KEY (`report_id`),
+  ADD KEY `idx_reports_student` (`student_id`),
+  ADD KEY `idx_reports_category` (`category_id`),
+  ADD KEY `idx_reports_status` (`status`),
+  ADD KEY `idx_reports_created` (`created_at`),
+  ADD KEY `fk_reports_reviewer` (`reviewed_by`);
+
+--
+-- Indexes for table `site_contents`
+--
+ALTER TABLE `site_contents`
+  ADD PRIMARY KEY (`content_id`),
+  ADD UNIQUE KEY `uq_site_contents_section` (`section_key`);
+
+--
+-- Indexes for table `updates`
+--
+ALTER TABLE `updates`
+  ADD PRIMARY KEY (`update_id`),
+  ADD KEY `idx_updates_report` (`report_id`),
+  ADD KEY `idx_updates_user` (`user_id`);
+
+--
+-- Indexes for table `users`
+--
+ALTER TABLE `users`
+  ADD PRIMARY KEY (`user_id`),
+  ADD UNIQUE KEY `uq_users_username` (`username`),
+  ADD UNIQUE KEY `uq_users_email` (`email`),
+  ADD KEY `idx_users_type_status` (`user_type`,`user_status`);
+
+--
+-- AUTO_INCREMENT for dumped tables
+--
+
+--
+-- AUTO_INCREMENT for table `assignments`
+--
+ALTER TABLE `assignments`
+  MODIFY `assignment_id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT for table `categories`
+--
+ALTER TABLE `categories`
+  MODIFY `category_id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=7;
+
+--
+-- AUTO_INCREMENT for table `notifications`
+--
+ALTER TABLE `notifications`
+  MODIFY `notification_id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT for table `remember_tokens`
+--
+ALTER TABLE `remember_tokens`
+  MODIFY `token_id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
+
+--
+-- AUTO_INCREMENT for table `reports`
+--
+ALTER TABLE `reports`
+  MODIFY `report_id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
+
+--
+-- AUTO_INCREMENT for table `site_contents`
+--
+ALTER TABLE `site_contents`
+  MODIFY `content_id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
+
+--
+-- AUTO_INCREMENT for table `updates`
+--
+ALTER TABLE `updates`
+  MODIFY `update_id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT for table `users`
+--
+ALTER TABLE `users`
+  MODIFY `user_id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=8;
+
+--
+-- Constraints for dumped tables
+--
+
+--
+-- Constraints for table `assignments`
+--
+ALTER TABLE `assignments`
+  ADD CONSTRAINT `fk_assignments_admin` FOREIGN KEY (`assigned_by`) REFERENCES `users` (`user_id`) ON DELETE SET NULL ON UPDATE CASCADE,
+  ADD CONSTRAINT `fk_assignments_report` FOREIGN KEY (`report_id`) REFERENCES `reports` (`report_id`) ON DELETE CASCADE ON UPDATE CASCADE,
+  ADD CONSTRAINT `fk_assignments_staff` FOREIGN KEY (`staff_id`) REFERENCES `users` (`user_id`) ON UPDATE CASCADE;
+
+--
+-- Constraints for table `notifications`
+--
+ALTER TABLE `notifications`
+  ADD CONSTRAINT `fk_notifications_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`user_id`) ON DELETE CASCADE ON UPDATE CASCADE;
+
+--
+-- Constraints for table `remember_tokens`
+--
+ALTER TABLE `remember_tokens`
+  ADD CONSTRAINT `fk_remember_tokens_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`user_id`) ON DELETE CASCADE ON UPDATE CASCADE;
+
+--
+-- Constraints for table `reports`
+--
+ALTER TABLE `reports`
+  ADD CONSTRAINT `fk_reports_category` FOREIGN KEY (`category_id`) REFERENCES `categories` (`category_id`) ON UPDATE CASCADE,
+  ADD CONSTRAINT `fk_reports_reviewer` FOREIGN KEY (`reviewed_by`) REFERENCES `users` (`user_id`) ON DELETE SET NULL ON UPDATE CASCADE,
+  ADD CONSTRAINT `fk_reports_student` FOREIGN KEY (`student_id`) REFERENCES `users` (`user_id`) ON UPDATE CASCADE;
+
+--
+-- Constraints for table `updates`
+--
+ALTER TABLE `updates`
+  ADD CONSTRAINT `fk_updates_report` FOREIGN KEY (`report_id`) REFERENCES `reports` (`report_id`) ON DELETE CASCADE ON UPDATE CASCADE,
+  ADD CONSTRAINT `fk_updates_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`user_id`) ON UPDATE CASCADE;
+COMMIT;
+
+/*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
+/*!40101 SET CHARACTER_SET_RESULTS=@OLD_CHARACTER_SET_RESULTS */;
+/*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
