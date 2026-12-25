@@ -1,0 +1,5 @@
+# Only pictures saved by the application can be opened. Nothing here can run as code.
+Require all denied
+<FilesMatch "^[a-f0-9]{32}\.(png|jpg|webp)$">
+    Require all granted
+</FilesMatch>
