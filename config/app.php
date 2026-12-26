@@ -71,6 +71,8 @@ const ROLE_MENUS = [
     'staff' => [
         ['Assigned Reports', 'staff/assigned-reports.php', 'document'],
         ['Completed Tasks', 'staff/completed-tasks.php', 'check'],
+        ['Task History', 'staff/task-history.php', 'clock'],
+        ['Notifications', 'staff/notifications.php', 'bell'],
         ['Profile', 'staff/profile.php', 'user'],
     ],
 ];

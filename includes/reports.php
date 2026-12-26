@@ -193,11 +193,15 @@ function validate_report(array $report, array $categories, ?array $image): array
 
 /* ---------- Saving ---------- */
 
-/** Save a new report. Its status starts as Pending, the default of the database. */
+/**
+ * Save a new report and notify every active admin. Its status starts as
+ * Pending, the default of the database.
+ */
 function create_report(int $studentId, array $report, ?string $imagePath): int
 {
     global $conn;
 
+    $conn->beginTransaction();
     $stmt = $conn->prepare(
         'INSERT INTO reports (student_id, category_id, title, description, location, image_path)
          VALUES (?, ?, ?, ?, ?, ?)'
@@ -210,8 +214,16 @@ function create_report(int $studentId, array $report, ?string $imagePath): int
         $report['location'],
         $imagePath,
     ]);
+    $reportId = (int) $conn->lastInsertId();
 
-    return (int) $conn->lastInsertId();
+    $stmt = $conn->prepare(
+        "INSERT INTO notifications (user_id, message)
+         SELECT user_id, ? FROM users WHERE user_type = 'admin' AND user_status = 'Active'"
+    );
+    $stmt->execute(['New report ' . report_number($reportId) . ': ' . $report['title']]);
+    $conn->commit();
+
+    return $reportId;
 }
 
 /**
