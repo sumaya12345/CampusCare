@@ -51,6 +51,29 @@
         window.addEventListener('pageshow', function () { delete form.dataset.sent; });
     });
 
+    // ---------- Reset button that empties the form ----------
+    // A normal reset brings back the values the page was opened with. After an
+    // error these are the values the user typed, so this empties the fields instead.
+    document.querySelectorAll('form[data-clear-on-reset]').forEach(function (form) {
+        form.addEventListener('reset', function (event) {
+            event.preventDefault();
+            form.querySelectorAll('input:not([type="hidden"]):not(:disabled), select, textarea').forEach(function (field) {
+                field.value = '';
+                field.removeAttribute('aria-invalid');
+                field.removeAttribute('aria-describedby');
+            });
+            form.querySelectorAll('.password-toggle[aria-pressed="true"]').forEach(function (button) {
+                button.click(); // hide the password again
+            });
+            form.querySelectorAll('.has-error').forEach(function (field) {
+                field.classList.remove('has-error');
+                field.querySelector('.field-note').remove();
+            });
+            form.parentElement.querySelectorAll('.alert').forEach(function (alert) { alert.remove(); });
+            form.querySelector('input:not([type="hidden"]):not(:disabled)').focus();
+        });
+    });
+
     // ---------- Search results that update while typing ----------
     document.querySelectorAll('[data-live-results]').forEach(function (form) {
         const resultsId = form.dataset.liveResults;

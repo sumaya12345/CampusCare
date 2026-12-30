@@ -36,6 +36,13 @@ CREATE TABLE `assignments` (
   `is_active` tinyint(1) NOT NULL DEFAULT 1
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+--
+-- Dumping data for table `assignments`
+--
+
+INSERT INTO `assignments` (`assignment_id`, `report_id`, `staff_id`, `assigned_by`, `assigned_at`, `is_active`) VALUES
+(1, 2, 3, 2, '2026-12-24 06:30:00', 1);
+
 -- --------------------------------------------------------
 
 --
@@ -78,6 +85,20 @@ CREATE TABLE `notifications` (
 -- --------------------------------------------------------
 
 --
+-- Table structure for table `password_resets`
+--
+
+CREATE TABLE `password_resets` (
+  `user_id` int(10) UNSIGNED NOT NULL,
+  `selector` char(24) DEFAULT NULL,
+  `validator_hash` char(64) DEFAULT NULL,
+  `expires_at` datetime DEFAULT NULL,
+  `requested_at` timestamp NOT NULL DEFAULT current_timestamp()
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --------------------------------------------------------
+
+--
 -- Table structure for table `remember_tokens`
 --
 
@@ -90,13 +111,6 @@ CREATE TABLE `remember_tokens` (
   `last_used_at` datetime DEFAULT NULL,
   `created_at` timestamp NOT NULL DEFAULT current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
---
--- Dumping data for table `remember_tokens`
---
-
-INSERT INTO `remember_tokens` (`token_id`, `user_id`, `selector`, `validator_hash`, `expires_at`, `last_used_at`, `created_at`) VALUES
-(2, 7, '96208e2701d46ca3efe0c8c1', '2923c7486627da2f2ab59eb7eb5504fab52426ffdc9967e7e4b2fdab7a2ef427', '2027-01-24 08:56:32', NULL, '2026-12-25 05:56:32');
 
 -- --------------------------------------------------------
 
@@ -125,7 +139,8 @@ CREATE TABLE `reports` (
 --
 
 INSERT INTO `reports` (`report_id`, `student_id`, `category_id`, `title`, `description`, `location`, `image_path`, `status`, `reviewed_by`, `rejection_reason`, `reviewed_at`, `created_at`, `updated_at`) VALUES
-(2, 7, 1, 'network problem', 'waxa iga cusladay qadkii xuma ee qadkan naga hagaajiya', 'C2 hall10', NULL, 'Pending', NULL, NULL, NULL, '2026-12-25 05:57:34', '2026-12-25 05:57:34');
+(1, 1, 1, 'Wi-Fi is not working', 'The Wi-Fi in the hall disconnects every few minutes during lectures.', 'Building C, Hall 10', NULL, 'Pending', NULL, NULL, NULL, '2026-12-25 06:00:00', '2026-12-25 06:00:00'),
+(2, 1, 2, 'Broken projector', 'The projector does not turn on, so lecturers cannot show their slides.', 'Building A, Room 3', NULL, 'In Progress', 2, NULL, '2026-12-24 09:00:00', '2026-12-24 05:00:00', '2026-12-24 07:00:00');
 
 -- --------------------------------------------------------
 
@@ -136,6 +151,8 @@ INSERT INTO `reports` (`report_id`, `student_id`, `category_id`, `title`, `descr
 CREATE TABLE `site_contents` (
   `content_id` int(10) UNSIGNED NOT NULL,
   `section_key` varchar(50) NOT NULL,
+  `section_type` enum('hero','photo','process','step','about','section','contact') NOT NULL DEFAULT 'section',
+  `label` varchar(60) DEFAULT NULL,
   `title` varchar(150) NOT NULL,
   `body` text NOT NULL,
   `sort_order` smallint(5) UNSIGNED NOT NULL DEFAULT 0,
@@ -146,12 +163,15 @@ CREATE TABLE `site_contents` (
 -- Dumping data for table `site_contents`
 --
 
-INSERT INTO `site_contents` (`content_id`, `section_key`, `title`, `body`, `sort_order`, `updated_at`) VALUES
-(1, 'hero', 'Your Campus. Your Voice. Better Solutions.', 'Report campus problems, track their progress, and help make Jamhuriya University a better place for everyone.', 1, '2026-12-25 05:24:47'),
-(2, 'step_1', 'Report an Issue', 'Tell us what needs attention on campus. Add a photo and location to help us understand the problem.', 2, '2026-12-25 05:24:47'),
-(3, 'step_2', 'Track Progress', 'Follow your report from submission to resolution and stay informed as its status changes.', 3, '2026-12-25 05:24:47'),
-(4, 'step_3', 'Get It Resolved', 'The right campus team handles the issue and lets you know when it has been resolved.', 4, '2026-12-25 05:24:47'),
-(5, 'about', 'About JustCampusCare', 'JustCampusCare is the University Problem Reporting & Management System for Jamhuriya University of Science and Technology. It gives students a direct way to report campus issues and helps university teams respond and keep students informed.', 5, '2026-12-25 05:24:47');
+INSERT INTO `site_contents` (`content_id`, `section_key`, `section_type`, `label`, `title`, `body`, `sort_order`, `updated_at`) VALUES
+(1, 'hero', 'hero', 'Campus services portal', 'Your Campus. Your Voice. Better Solutions.', 'Report campus problems, track their progress, and help make Jamhuriya University a better place for everyone.', 1, '2026-12-25 05:24:47'),
+(2, 'step_1', 'step', NULL, 'Report an Issue', 'Tell us what needs attention on campus. Add a photo and location to help us understand the problem.', 4, '2026-12-25 05:24:47'),
+(3, 'step_2', 'step', NULL, 'Track Progress', 'Follow your report from submission to resolution and stay informed as its status changes.', 5, '2026-12-25 05:24:47'),
+(4, 'step_3', 'step', NULL, 'Get It Resolved', 'The right campus team handles the issue and lets you know when it has been resolved.', 6, '2026-12-25 05:24:47'),
+(5, 'about', 'about', 'Built for our university', 'About JustCampusCare', 'JustCampusCare is the University Problem Reporting & Management System for Jamhuriya University of Science and Technology. It gives students a direct way to report campus issues and helps university teams respond and keep students informed.', 7, '2026-12-25 05:24:47'),
+(6, 'photo', 'photo', NULL, 'Mogadishu, Somalia', 'Illustrative university courtyard with palm trees and students walking to class', 2, '2026-12-25 05:24:47'),
+(7, 'process', 'process', 'The process', 'How It Works', 'From identifying a problem to getting it fixed, in three simple steps.', 3, '2026-12-25 05:24:47'),
+(8, 'contact', 'contact', NULL, 'Contact the university', 'info@just.edu.so\nMogadishu, Somalia', 90, '2026-12-25 05:24:47');
 
 -- --------------------------------------------------------
 
@@ -168,6 +188,15 @@ CREATE TABLE `updates` (
   `comment` text DEFAULT NULL,
   `created_at` timestamp NOT NULL DEFAULT current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `updates`
+--
+
+INSERT INTO `updates` (`update_id`, `report_id`, `user_id`, `old_status`, `new_status`, `comment`, `created_at`) VALUES
+(1, 2, 2, NULL, NULL, 'Report reviewed and accepted.', '2026-12-24 06:00:00'),
+(2, 2, 2, NULL, NULL, 'Assigned to Demo Staff.', '2026-12-24 06:30:00'),
+(3, 2, 3, 'Pending', 'In Progress', 'The projector is being checked.', '2026-12-24 07:00:00');
 
 -- --------------------------------------------------------
 
@@ -196,10 +225,9 @@ CREATE TABLE `users` (
 --
 
 INSERT INTO `users` (`user_id`, `first_name`, `last_name`, `sex`, `username`, `password_hash`, `phone`, `email`, `profile_picture`, `user_type`, `user_status`, `created_at`, `updated_at`) VALUES
-(1, 'Demo', 'Student', 'Prefer not to say', 'student', '$2y$10$mGmVY0WXMqxIHDobG0RuWetQf1UkqyyBg6mGmPq8AD4roeF2nQ2PS', NULL, 'student@campuscare.test', NULL, 'student', 'Active', '2026-12-25 04:47:11', '2026-12-25 04:47:11'),
-(2, 'Demo', 'Admin', 'Prefer not to say', 'admin', '$2y$10$Tuc.emJoldriNJ/h4YhgGOUbt0qRFhHXW//ECeBBdg0cYpXaHGwLy', NULL, 'admin@campuscare.test', NULL, 'admin', 'Active', '2026-12-25 04:47:11', '2026-12-25 04:47:11'),
-(3, 'Demo', 'Staff', 'Prefer not to say', 'staff', '$2y$10$wZk95czAjEmhbe1RiDWdBeMoKt.pnhJ7yXsYWKtRR5VsHzVrX/xFe', NULL, 'staff@campuscare.test', NULL, 'staff', 'Active', '2026-12-25 04:47:11', '2026-12-25 04:47:11'),
-(7, 'Sumaya Abdirizak', 'Ali', 'Female', 'susuabdi', '$2y$10$wx40imIyrUrPXfDRWWsC3.kJJuDuwF5.nTf.HZBJ.Ca0pHqYGftDe', '+252 61 2345678', 'susu@gmail.com', 'uploads/profiles/9fb26aa28595a0abbee7e27154ebf244.jpg', 'student', 'Active', '2026-12-25 05:56:13', '2026-12-25 05:56:13');
+(1, 'Demo', 'Student', 'Prefer not to say', 'student', '$2y$10$mGmVY0WXMqxIHDobG0RuWetQf1UkqyyBg6mGmPq8AD4roeF2nQ2PS', '+252 61 0000001', 'student@campuscare.test', NULL, 'student', 'Active', '2026-12-25 04:47:11', '2026-12-25 04:47:11'),
+(2, 'Demo', 'Admin', 'Prefer not to say', 'admin', '$2y$10$Tuc.emJoldriNJ/h4YhgGOUbt0qRFhHXW//ECeBBdg0cYpXaHGwLy', '+252 61 0000002', 'admin@campuscare.test', NULL, 'admin', 'Active', '2026-12-25 04:47:11', '2026-12-25 04:47:11'),
+(3, 'Demo', 'Staff', 'Prefer not to say', 'staff', '$2y$10$wZk95czAjEmhbe1RiDWdBeMoKt.pnhJ7yXsYWKtRR5VsHzVrX/xFe', '+252 61 0000003', 'staff@campuscare.test', NULL, 'staff', 'Active', '2026-12-25 04:47:11', '2026-12-25 04:47:11');
 
 --
 -- Indexes for dumped tables
@@ -229,6 +257,13 @@ ALTER TABLE `notifications`
   ADD PRIMARY KEY (`notification_id`),
   ADD KEY `idx_notifications_user_read` (`user_id`,`is_read`),
   ADD KEY `idx_notifications_created` (`created_at`);
+
+--
+-- Indexes for table `password_resets`
+--
+ALTER TABLE `password_resets`
+  ADD PRIMARY KEY (`user_id`),
+  ADD UNIQUE KEY `uq_password_resets_selector` (`selector`);
 
 --
 -- Indexes for table `remember_tokens`
@@ -282,7 +317,7 @@ ALTER TABLE `users`
 -- AUTO_INCREMENT for table `assignments`
 --
 ALTER TABLE `assignments`
-  MODIFY `assignment_id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT;
+  MODIFY `assignment_id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
 
 --
 -- AUTO_INCREMENT for table `categories`
@@ -300,7 +335,7 @@ ALTER TABLE `notifications`
 -- AUTO_INCREMENT for table `remember_tokens`
 --
 ALTER TABLE `remember_tokens`
-  MODIFY `token_id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
+  MODIFY `token_id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT;
 
 --
 -- AUTO_INCREMENT for table `reports`
@@ -312,19 +347,19 @@ ALTER TABLE `reports`
 -- AUTO_INCREMENT for table `site_contents`
 --
 ALTER TABLE `site_contents`
-  MODIFY `content_id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
+  MODIFY `content_id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=9;
 
 --
 -- AUTO_INCREMENT for table `updates`
 --
 ALTER TABLE `updates`
-  MODIFY `update_id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT;
+  MODIFY `update_id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
 
 --
 -- AUTO_INCREMENT for table `users`
 --
 ALTER TABLE `users`
-  MODIFY `user_id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=8;
+  MODIFY `user_id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
 
 --
 -- Constraints for dumped tables
@@ -343,6 +378,12 @@ ALTER TABLE `assignments`
 --
 ALTER TABLE `notifications`
   ADD CONSTRAINT `fk_notifications_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`user_id`) ON DELETE CASCADE ON UPDATE CASCADE;
+
+--
+-- Constraints for table `password_resets`
+--
+ALTER TABLE `password_resets`
+  ADD CONSTRAINT `fk_password_resets_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`user_id`) ON DELETE CASCADE ON UPDATE CASCADE;
 
 --
 -- Constraints for table `remember_tokens`

@@ -1,16 +1,30 @@
 <?php
-/** Public home page. Its text and the category list come from the database. */
+/** Public home page. Its content and the category list come from the database. Admins edit it in admin/home-content.php. */
 require_once __DIR__ . '/includes/init.php';
+require_once APP_ROOT . '/includes/home.php';
 
-$contents = [];
-foreach ($conn->query('SELECT section_key, title, body FROM site_contents ORDER BY sort_order') as $row) {
-    $contents[$row['section_key']] = $row;
-}
+$home = get_home_page();
 $categories = $conn->query('SELECT category_name FROM categories ORDER BY category_id')->fetchAll(PDO::FETCH_COLUMN);
 
-$hero = $contents['hero'] ?? ['title' => APP_NAME, 'body' => ''];
+$hero = $home['hero'] ?? ['label' => null, 'title' => APP_NAME, 'body' => ''];
 $heroLines = preg_split('/(?<=\.) /', $hero['title']); // one sentence per line
-$steps = [['step_1', 'edit'], ['step_2', 'clock'], ['step_3', 'check']];
+$stepIcons = ['edit', 'clock', 'check']; // used in turn, also when there are more steps
+$showProcess = isset($home['process']) || $home['steps'];
+
+// "On this page" lists only the parts that exist: [address, icon, text].
+$pageLinks = [];
+if ($showProcess) {
+    $pageLinks[] = ['#how', 'play', $home['process']['title'] ?? 'How It Works'];
+}
+if (isset($home['about'])) {
+    $pageLinks[] = ['#about', 'university', 'About'];
+}
+foreach ($home['sections'] as $section) {
+    $pageLinks[] = ['#section-' . $section['content_id'], 'document', $section['title']];
+}
+if (isset($home['contact'])) {
+    $pageLinks[] = ['#contact', 'mail', 'Contact'];
+}
 
 $pageTitle = 'Home';
 $layout = 'home';
@@ -20,9 +34,9 @@ require APP_ROOT . '/includes/header.php';
     <aside class="home-sidebar" aria-label="Sidebar">
         <p class="sidebar-title">On this page</p>
         <nav class="menu" aria-label="On this page">
-            <a href="#how"><?= icon('play') ?><span>How It Works</span></a>
-            <a href="#about"><?= icon('university') ?><span>About</span></a>
-            <a href="#contact"><?= icon('mail') ?><span>Contact</span></a>
+<?php foreach ($pageLinks as [$href, $iconName, $label]): ?>
+            <a href="<?= e($href) ?>"><?= icon($iconName) ?><span><?= e($label) ?></span></a>
+<?php endforeach; ?>
         </nav>
         <p class="sidebar-title">Report categories</p>
         <ul class="category-list">
@@ -35,7 +49,8 @@ require APP_ROOT . '/includes/header.php';
     <main class="home-main" id="main">
         <section class="hero">
             <div>
-                <p class="hero-tag">Campus services portal</p>
+                <?php if ($hero['label']): ?><p class="hero-tag"><?= e($hero['label']) ?></p><?php endif; ?>
+
                 <h1>
 <?php foreach ($heroLines as $line): ?>
                     <span><?= e($line) ?></span>
@@ -44,46 +59,48 @@ require APP_ROOT . '/includes/header.php';
                 <p class="hero-text"><?= e($hero['body']) ?></p>
                 <div class="hero-buttons">
                     <a class="button" href="<?= e(url($layoutUser ? dashboard_path() : 'login.php')) ?>">Report a Problem <?= icon('arrow', 17) ?></a>
-                    <a class="button button-light" href="#how"><?= icon('play', 18) ?> Explore How It Works</a>
+                    <?php if ($showProcess): ?><a class="button button-light" href="#how"><?= icon('play', 18) ?> Explore How It Works</a><?php endif; ?>
+
                 </div>
             </div>
             <figure>
-                <img src="<?= e(asset('images/campus.webp')) ?>" width="1211" height="908" alt="Illustrative university courtyard with palm trees and students walking to class">
-                <figcaption><?= icon('pin', 16) . e(UNIVERSITY_LOCATION) ?></figcaption>
+                <img src="<?= e(asset('images/campus.webp')) ?>" width="1211" height="908" alt="<?= e($home['photo']['body'] ?? '') ?>">
+                <?php if (isset($home['photo'])): ?><figcaption><?= icon('pin', 16) . e($home['photo']['title']) ?></figcaption><?php endif; ?>
+
             </figure>
         </section>
 
+<?php if ($showProcess): ?>
         <section class="process" id="how">
+<?php if (isset($home['process'])): ?>
             <div class="section-heading">
-                <p class="eyebrow">The process</p>
-                <h2>How It Works</h2>
-                <p>From identifying a problem to getting it fixed, in three simple steps.</p>
+                <?php if ($home['process']['label']): ?><p class="eyebrow"><?= e($home['process']['label']) ?></p><?php endif; ?>
+
+                <h2><?= e($home['process']['title']) ?></h2>
+                <p><?= e($home['process']['body']) ?></p>
             </div>
+<?php endif; ?>
             <div class="steps">
-<?php foreach ($steps as $index => [$key, $iconName]): ?>
-<?php if (isset($contents[$key])): ?>
+<?php foreach ($home['steps'] as $index => $step): ?>
                 <article class="card step">
                     <div class="step-top">
-                        <span class="icon-tile"><?= icon($iconName, 23) ?></span>
-                        <span class="step-number">Step 0<?= $index + 1 ?></span>
+                        <span class="icon-tile"><?= icon($stepIcons[$index % count($stepIcons)], 23) ?></span>
+                        <span class="step-number">Step <?= sprintf('%02d', $index + 1) ?></span>
                     </div>
-                    <h3><?= e($contents[$key]['title']) ?></h3>
-                    <p><?= e($contents[$key]['body']) ?></p>
+                    <h3><?= e($step['title']) ?></h3>
+                    <p><?= e($step['body']) ?></p>
                 </article>
-<?php endif; ?>
 <?php endforeach; ?>
             </div>
         </section>
-
-<?php if (isset($contents['about'])): ?>
-        <section class="about" id="about">
-            <div>
-                <p class="eyebrow">Built for our university</p>
-                <h2><?= e($contents['about']['title']) ?></h2>
-            </div>
-            <p><?= e($contents['about']['body']) ?></p>
-        </section>
 <?php endif; ?>
+
+<?php if (isset($home['about'])): ?>
+<?php render_home_section($home['about'], 'about'); ?>
+<?php endif; ?>
+<?php foreach ($home['sections'] as $section): ?>
+<?php render_home_section($section, 'section-' . $section['content_id']); ?>
+<?php endforeach; ?>
     </main>
 </div>
 <?php require APP_ROOT . '/includes/footer.php'; ?>

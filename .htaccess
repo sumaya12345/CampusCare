@@ -4,3 +4,4 @@ Options -Indexes
 # These files are used by PHP or by developers, never opened in a browser.
 RedirectMatch 403 (?i)/(config|includes|database|uploads/reports)(/|$)
 RedirectMatch 403 (?i)\.(md|sql)$
+RedirectMatch 403 (?i)/\.git

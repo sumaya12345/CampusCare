@@ -300,17 +300,23 @@ function is_user_password(int $userId, string $password): bool
     return password_verify($password, (string) $stmt->fetchColumn());
 }
 
-/** Save a new password and end every "Remember me" login of this user. */
+/** The signed-in user changes their own password. */
 function change_password(int $userId, string $newPassword): void
+{
+    set_user_password($userId, $newPassword);
+    forget_this_browser();
+    session_regenerate_id(true);
+}
+
+/** Save a new password, and end the user's "Remember me" logins and reset link. */
+function set_user_password(int $userId, string $newPassword): void
 {
     global $conn;
 
     $conn->prepare('UPDATE users SET password_hash = ? WHERE user_id = ?')
         ->execute([password_hash($newPassword, PASSWORD_DEFAULT), $userId]);
-
-    forget_this_browser();
     $conn->prepare('DELETE FROM remember_tokens WHERE user_id = ?')->execute([$userId]);
-    session_regenerate_id(true);
+    $conn->prepare('DELETE FROM password_resets WHERE user_id = ?')->execute([$userId]);
 }
 
 /* ---------- Current user and authorization ---------- */

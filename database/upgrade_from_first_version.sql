@@ -4,6 +4,7 @@
 -- Only for a database that still has the old structure. For a new computer,
 -- import campuscare_db.sql instead. Back up first. Running it a second time
 -- stops at the first statement and changes nothing.
+-- Afterwards also import upgrade_home_and_password_reset.sql.
 
 -- 1. Add the new columns, empty for now.
 ALTER TABLE users

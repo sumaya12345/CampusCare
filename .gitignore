@@ -1,0 +1,8 @@
+# Pictures uploaded by users are personal data. Keep only the notes.
+uploads/profiles/*
+!uploads/profiles/README.txt
+uploads/reports/*
+!uploads/reports/README.txt
+
+# Database backups can contain real accounts.
+database/backups/

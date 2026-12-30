@@ -22,6 +22,7 @@ const ICON_SHAPES = [
     'back'       => '<path d="M20 12H5m6-6-6 6 6 6"/>',
     'next'       => '<path d="m9 18 6-6-6-6"/>',
     'search'     => '<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/>',
+    'key'        => '<circle cx="8" cy="15" r="4"/><path d="m11 12 9-9m-4 4 3 3"/>',
     'logout'     => '<path d="M10 4H5v16h5m-1-8h12m-4-4 4 4-4 4"/>',
 ];
 

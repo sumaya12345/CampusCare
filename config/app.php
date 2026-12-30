@@ -9,7 +9,6 @@ const UNIVERSITY_NAME = 'Jamhuriya University of Science and Technology';
 const UNIVERSITY_SHORT_NAME = 'Jamhuriya University';
 const UNIVERSITY_WEBSITE = 'https://just.edu.so/';
 const UNIVERSITY_EMAIL = 'info@just.edu.so';
-const UNIVERSITY_LOCATION = 'Mogadishu, Somalia';
 
 /** Absolute path of the project folder on disk. */
 define('APP_ROOT', dirname(__DIR__));
@@ -27,6 +26,9 @@ const REMEMBER_DAYS = 30;
 /** Password length limits. 72 bytes is the most bcrypt can use. */
 const PASSWORD_MIN_LENGTH = 8;
 const PASSWORD_MAX_BYTES = 72;
+
+/** A password reset link works once, and only for this long. */
+const RESET_LINK_MINUTES = 60;
 
 const SEX_OPTIONS = ['Female', 'Male', 'Prefer not to say'];
 
@@ -66,6 +68,8 @@ const ROLE_MENUS = [
         ['Manage Reports', 'admin/reports.php', 'document'],
         ['Manage Users', 'admin/users.php', 'user'],
         ['Categories', 'admin/categories.php', 'grid'],
+        ['Home Page', 'admin/home-content.php', 'university'],
+        ['Password Resets', 'admin/password-resets.php', 'key'],
         ['Notifications', 'admin/notifications.php', 'bell'],
     ],
     'staff' => [

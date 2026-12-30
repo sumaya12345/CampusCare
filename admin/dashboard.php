@@ -29,6 +29,7 @@ $quickLinks = [
     ['Manage Reports', 'admin/reports.php'],
     ['Add User', 'admin/users.php?add=1'],
     ['Categories', 'admin/categories.php'],
+    ['Home Page', 'admin/home-content.php'],
 ];
 
 $pageTitle = 'Dashboard';

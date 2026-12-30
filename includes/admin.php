@@ -500,16 +500,6 @@ function can_edit_user(array $user): bool
     return can_manage_user($user) || (int) $user['user_id'] === (int) current_user()['user_id'];
 }
 
-/** Save a new password for a student or staff member and end their "Remember me" logins. */
-function set_user_password(int $userId, string $newPassword): void
-{
-    global $conn;
-
-    $conn->prepare('UPDATE users SET password_hash = ? WHERE user_id = ?')
-        ->execute([password_hash($newPassword, PASSWORD_DEFAULT), $userId]);
-    $conn->prepare('DELETE FROM remember_tokens WHERE user_id = ?')->execute([$userId]);
-}
-
 /** Activate or deactivate an account. A deactivated user is signed out on the next page. */
 function set_user_status(int $userId, string $status): void
 {

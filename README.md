@@ -1,26 +1,65 @@
 # CampusCare – University Problem Reporting System
 
-Students report campus problems, admins review and assign them, and staff resolve them. On screen the system is called **JustCampusCare**, as in the Figma design.
+CampusCare is a PHP and MySQL web application for Jamhuriya University of Science and Technology. Students report campus problems, such as broken equipment or a Wi-Fi failure. Admins review the reports and assign them to staff, and staff resolve them. On screen the system is called **JustCampusCare**, as in the Figma design.
 
-This version contains the **Shared Setup** (database, public home page, registration, login, access control and the shared design), the **Student module**, the **Admin module** and the **Staff module**. `COURSEWORK_CHECKLIST.md` shows the status of each coursework requirement.
+Coursework project for **Web Application Development – PHP & MySQL**, class CA23s, Faculty of Computer Science & IT.
 
-## Requirements
+## Group members
 
-- XAMPP with PHP 7.4 or newer (Apache and MySQL/MariaDB)
-- A modern web browser
+- Sumaya Abdirizak Ali
+- Nasteha Abdirahmaan Ali
+- Yasser Liibaan Abdullahi
 
-## Run the project
+## Objectives
+
+- Give students one place to report campus problems and follow their progress.
+- Help admins review reports, assign them to staff and manage users, categories and the home page.
+- Give staff a clear list of their tasks and a way to record progress.
+- Practise PHP and MySQL: forms, validation, sessions, cookies, access control, and SELECT, INSERT, UPDATE and DELETE statements.
+
+## Technologies
+
+| Technology | Used for |
+|---|---|
+| PHP (PDO) | Pages, validation, sessions and cookies, access control |
+| MySQL / MariaDB | All data, including the text of the home page |
+| HTML | Page structure |
+| CSS | One external style sheet, `assets/css/style.css` |
+| JavaScript | Menus, show password, form reset, live search, session warning |
+
+No framework or library is needed.
+
+## Main features
+
+- Public home page whose content is stored in the database and managed by an admin
+- Registration with validation, a profile picture and a Reset button
+- Login with username or email, password, Remember Me, Sign Up and Forgot Password
+- Password reset with a one-time link
+- Separate dashboards for students, admins and staff
+- Reports with an image, status, progress timeline, updates and notifications
+- Automatic logout after 5 minutes without activity
+- Search, filters and pages in the lists
+
+## Installation
+
+You need XAMPP with PHP 7.4 or newer (Apache and MySQL/MariaDB) and a modern web browser.
 
 1. Put the project in `C:\xampp\htdocs\CampusCare`.
 2. Start **Apache** and **MySQL** in the XAMPP Control Panel.
-3. Set up the database (next section).
+3. Import the database (next section).
 4. Open <http://localhost/CampusCare/>.
 
 ## Database
 
-**New computer:** in phpMyAdmin create an empty database named `campuscare_db`, select it, and import `database/campuscare_db.sql`.
+**New computer:**
 
-**You still have the first version** (the `users` table has a `full_name` column): export a backup, then import `database/upgrade_from_first_version.sql`. It keeps your records.
+1. Open <http://localhost/phpmyadmin>.
+2. Create an empty database named `campuscare_db` with the collation `utf8mb4_unicode_ci`.
+3. Select it, open **Import**, choose `database/campuscare_db.sql` and start the import.
+
+**You already have `campuscare_db` from before 30 December 2026:** export a backup, then import `database/upgrade_home_and_password_reset.sql`. It keeps your records. Without it the home page and the password reset do not work.
+
+**You still have the first version** (the `users` table has a `full_name` column): export a backup, import `database/upgrade_from_first_version.sql`, and then `database/upgrade_home_and_password_reset.sql`.
 
 Connection settings are in `config/database.php`. The defaults match XAMPP: host `localhost`, user `root`, empty password.
 
@@ -33,11 +72,12 @@ Connection settings are in `config/database.php`. The defaults match XAMPP: host
 | `updates` | Status changes and comments on a report | `reports`, `users` |
 | `notifications` | Messages to a user | `users` |
 | `remember_tokens` | "Remember me" logins | `users` |
-| `site_contents` | Text of the public home page | – |
+| `password_resets` | Open password reset requests | `users` |
+| `site_contents` | Content of the public home page | – |
 
-When you change the database, change `campuscare_db.sql` as well, so that teammates get the same structure.
+When you change the database, change `campuscare_db.sql` as well, so that teammates get the same structure. Export it without real accounts, `remember_tokens` or `password_resets` rows: the repository is public.
 
-## Accounts
+## Default login
 
 Demo accounts:
 
@@ -47,9 +87,9 @@ Demo accounts:
 | Admin | `admin` | `Admin@2026` |
 | Staff | `staff` | `Staff@2026` |
 
-These passwords are public. Delete the demo accounts before putting the project online.
+These passwords are public, and the names, emails and phone numbers of these accounts are invented. Delete the demo accounts before putting the project online.
 
-The registration page creates Student accounts only. An admin adds Student and Staff accounts in **Manage Users**. To create an Admin account (or the first Staff account), run this in a command window in the project folder:
+The registration page creates Student accounts only. It shows User ID, User type and User status, but they cannot be changed there. An admin adds Student and Staff accounts in **Manage Users**. To create an Admin account (or the first Staff account), run this in a command window in the project folder:
 
 ```
 C:\xampp\php\php.exe database\create_account.php
@@ -62,7 +102,24 @@ It cannot be opened in a browser. To deactivate an account, use **Manage Users**
 - A session ends after **5 minutes** without activity. A warning appears one minute before.
 - **Remember me** keeps a user signed in for 30 days after closing the browser. If the 5-minute limit is reached while the browser is open, the user must enter the password again.
 - **Logout** destroys the session and deletes both cookies.
-- **Forgot password** asks the user to contact the university, because the system does not send email.
+- Passwords are stored only as a hash, made with `password_hash()`.
+
+## Forgotten password
+
+XAMPP does not send email without extra settings, so an admin gives the reset link to the user:
+
+1. The user opens **Forgot Password?** and enters a username or email. The answer is the same whether the account exists or not.
+2. Every active admin gets a notification. In **Password Resets**, the admin first makes sure who is asking, and then chooses **Create Link**.
+3. The admin gives the link to the user. It works once, for 60 minutes, and is shown to the admin only once.
+4. The user opens the link and chooses a new password. All "Remember me" logins of the account end.
+
+Nobody sees the old or the new password, and the database stores only a hash of the link's secret part. To try this on one computer, open the link in a private window, because a signed-in user cannot use it.
+
+An admin who forgot their password can ask another admin. If there is none, run `C:\xampp\php\php.exe database\reset_password.php` in the project folder.
+
+# Modules
+
+`COURSEWORK_CHECKLIST.md` shows the status of each coursework requirement.
 
 ## Student module
 
@@ -96,9 +153,15 @@ Rules that the Admin and Staff modules must follow:
 | `admin/users.php` | Search, add, edit, activate, deactivate and delete accounts |
 | `admin/user-details.php` | One account and its reports |
 | `admin/categories.php` | Add, edit and delete categories |
+| `admin/home-content.php` | Add, edit and delete the content of the public home page |
+| `admin/password-resets.php` | Create reset links for users who forgot their password |
 | `admin/notifications.php` | Own notifications |
 
-The functions are in `includes/admin.php`. How a report moves:
+The functions are in `includes/admin.php`, `includes/home.php` and `includes/password-reset.php`.
+
+**Home page:** the banner, photo text, steps heading, About and Contact exist once at most. Steps and extra sections can be added as often as needed, and their order is a number. A deleted part disappears from the page and can be added again. The photo itself is the file `assets/images/campus.webp`.
+
+How a report moves:
 
 1. A new report is `Pending`. Every active admin gets a notification.
 2. **Accept** fills in `reviewed_by` and `reviewed_at`. The status stays `Pending`. **Reject** needs a reason and is final.
@@ -139,14 +202,17 @@ CampusCare/
 │   ├── css/style.css       The shared design; colours and sizes are at the top
 │   ├── fonts/              Inter font and its licence
 │   ├── images/             University seal and home page photo
-│   └── js/main.js          Mobile menus, show password, session warning
+│   └── js/main.js          Mobile menus, show password, form reset, session warning
 ├── config/
 │   ├── app.php             Settings, dashboards and sidebar links
 │   └── database.php        Database connection ($conn)
 ├── database/
 │   ├── campuscare_db.sql   Complete database for a new computer
+│   ├── upgrade_home_and_password_reset.sql   For a database from before 30 December 2026
 │   ├── upgrade_from_first_version.sql
 │   ├── create_account.php  Creates Admin and Staff accounts (command line only)
+│   ├── reset_password.php  Sets a new password (command line only)
+│   ├── copy_of_firstdb/    Old copy, not used. Do not import it
 │   └── backups/            Database backups. Do not share these files
 ├── includes/
 │   ├── init.php            Load this first on every page
@@ -155,6 +221,8 @@ CampusCare/
 │   ├── reports.php         Report queries, rules, form and table
 │   ├── admin.php           Admin functions: review, assignment, users, categories
 │   ├── staff.php           Staff functions: tasks and progress updates
+│   ├── home.php            Home page content
+│   ├── password-reset.php  Password reset requests and links
 │   ├── helpers.php         Small functions used by Admin and Staff
 │   ├── icons.php           Icons from the design
 │   ├── header.php          Start of every page
@@ -169,7 +237,9 @@ CampusCare/
 ├── uploads/reports/        Report images (not open to browsers)
 ├── index.php               Public home page
 ├── register.php            Student registration
-├── login.php, logout.php, forgot-password.php
+├── login.php, logout.php
+├── forgot-password.php     Asks for a password reset
+├── reset-password.php      Choose a new password with a reset link
 ├── session.php             Session check used by main.js
 ├── workspace.php           Shown after login until a dashboard exists
 └── test_db.php             Database connection check
